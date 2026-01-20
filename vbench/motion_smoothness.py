@@ -42,12 +42,12 @@ class FrameProcess:
                 break
         video.release()
         assert frame_list != []
-        return frame_list 
-    
+        return frame_list
+
 
     def get_frames_from_img_folder(self, img_folder):
-        exts = ['jpg', 'png', 'jpeg', 'bmp', 'tif', 
-                'tiff', 'JPG', 'PNG', 'JPEG', 'BMP', 
+        exts = ['jpg', 'png', 'jpeg', 'bmp', 'tif',
+                'tiff', 'JPG', 'PNG', 'JPEG', 'BMP',
                 'TIF', 'TIFF']
         frame_list = []
         imgs = sorted([p for p in glob.glob(os.path.join(img_folder, "*")) if os.path.splitext(p)[1][1:] in exts])
@@ -76,7 +76,7 @@ class MotionSmoothness:
         self.initialization()
         self.load_model()
 
-    
+
     def load_model(self):
         cfg_path = self.config
         ckpt_path = self.ckpt
@@ -91,11 +91,11 @@ class MotionSmoothness:
 
 
     def initialization(self):
-        if self.device == 'cuda':
+        if self.device == 'npu':
             self.anchor_resolution = 1024 * 512
             self.anchor_memory = 1500 * 1024**2
             self.anchor_memory_bias = 2500 * 1024**2
-            self.vram_avail = torch.cuda.get_device_properties(self.device).total_memory
+            self.vram_avail = torch.npu.get_device_properties(self.device).total_memory
             print("VRAM available: {:.1f} MB".format(self.vram_avail / 1024 ** 2))
         else:
             # Do not resize in cpu mode
@@ -132,7 +132,7 @@ class MotionSmoothness:
         padder = InputPadder(inputs[0].shape, padding)
         inputs = padder.pad(*inputs)
 
-        # -----------------------  Interpolater ----------------------- 
+        # -----------------------  Interpolater -----------------------
         # print(f'Start frame interpolation:')
         for i in range(iters):
             # print(f'Iter {i+1}. input_frames={len(inputs)} output_frames={2*len(inputs)-1}')
@@ -145,7 +145,7 @@ class MotionSmoothness:
                 outputs += [imgt_pred.cpu(), in_1.cpu()]
             inputs = outputs
 
-        # -----------------------  cal_vfi_score ----------------------- 
+        # -----------------------  cal_vfi_score -----------------------
         outputs = padder.unpad(*outputs)
         outputs = [tensor2img(out) for out in outputs]
         vfi_score = self.vfi_score(frames, outputs)

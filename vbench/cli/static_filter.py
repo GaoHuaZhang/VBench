@@ -18,7 +18,7 @@ from vbench.third_party.RAFT.core.utils_core.utils import InputPadder
 
 
 CUR_DIR = os.path.dirname(os.path.abspath(__file__))
-DEVICE = 'cuda'
+DEVICE = 'npu'
 
 
 class StaticFilter:
@@ -44,7 +44,7 @@ class StaticFilter:
         u = flo[:,:,0]
         v = flo[:,:,1]
         rad = np.sqrt(np.square(u) + np.square(v))
-        
+
         h, w = rad.shape
         rad_flat = rad.flatten()
         cut_index = int(h*w*0.02)
@@ -67,7 +67,7 @@ class StaticFilter:
             if score > thres*count_num*2:
                 return False
         return True
-    
+
 
     def set_params(self, frame, count):
         scale = min(list(frame.shape)[-2:])
@@ -122,7 +122,7 @@ def static_filter(args):
     prompt_dict = {}
     prompt_list = []
     paths = sorted(glob.glob(os.path.join(args.videos_path, "*.mp4")))
-    
+
     if args.filter_scope=='temporal_flickering':
         full_prompt_list = load_json(f"{CUR_DIR}/../VBench_full_info.json")
         for prompt in full_prompt_list:
@@ -138,7 +138,7 @@ def static_filter(args):
 
     else:
         assert os.path.isfile(args.filter_scope) and Path(args.filter_scope).suffix.lower() == '.json', f"""
-        --filter_scope flag is not correctly set, set to 'all' to filter all videos in the --videos_path directory, 
+        --filter_scope flag is not correctly set, set to 'all' to filter all videos in the --videos_path directory,
         or provide the correct path to the JSON file
         """
         full_prompt_list = load_json(args.filter_scope)
@@ -146,7 +146,7 @@ def static_filter(args):
             prompt = get_prompt_from_filename(prompt)
             prompt_dict[prompt] = {"static_count":0, "static_path":[]}
             prompt_list.append(prompt)
-    
+
     for path in tqdm(paths):
         name = get_prompt_from_filename(path)
         if name in prompt_list:

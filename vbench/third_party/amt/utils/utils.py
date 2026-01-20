@@ -29,13 +29,13 @@ class AverageMeter():
 class AverageMeterGroups:
     def __init__(self) -> None:
         self.meter_dict = dict()
-    
+
     def update(self, dict, n=1):
         for name, val in dict.items():
             if self.meter_dict.get(name) is None:
                 self.meter_dict[name] = AverageMeter()
             self.meter_dict[name].update(val, n)
-    
+
     def reset(self, name=None):
         if name is None:
             for v in self.meter_dict.values():
@@ -44,7 +44,7 @@ class AverageMeterGroups:
             meter = self.meter_dict.get(name)
             if meter is not None:
                 meter.reset()
-    
+
     def avg(self, name):
         meter = self.meter_dict.get(name)
         if meter is not None:
@@ -70,7 +70,7 @@ class InputPadder:
             return self._unpad(inputs[0])
         else:
             return [self._unpad(x) for x in inputs]
-    
+
     def _unpad(self, x):
         ht, wd = x.shape[-2:]
         c = [self._pad[2], ht-self._pad[3], self._pad[0], wd-self._pad[1]]
@@ -92,7 +92,7 @@ def seed_all(seed):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
+    torch.npu.manual_seed_all(seed)
 
 
 def read(file):
@@ -286,7 +286,7 @@ def check_dim_and_resize(tensor_list):
     if len(set(shape_list)) > 1:
         desired_shape = shape_list[0]
         print(f'Inconsistent size of input video frames. All frames will be resized to {desired_shape}')
-        
+
         resize_tensor_list = []
         for t in tensor_list:
             resize_tensor_list.append(torch.nn.functional.interpolate(t, size=tuple(desired_shape), mode='bilinear'))

@@ -17,17 +17,17 @@ def trunc_normal_(tensor, mean=0., std=1.):
 
 # sin-cos position encoding
 # https://github.com/jadore801120/attention-is-all-you-need-pytorch/blob/master/transformer/Models.py#L31
-def get_sinusoid_encoding_table(n_position, d_hid): 
-    ''' Sinusoid position encoding table ''' 
-    # TODO: make it with torch instead of numpy 
-    def get_position_angle_vec(position): 
-        return [position / np.power(10000, 2 * (hid_j // 2) / d_hid) for hid_j in range(d_hid)] 
+def get_sinusoid_encoding_table(n_position, d_hid):
+    ''' Sinusoid position encoding table '''
+    # TODO: make it with torch instead of numpy
+    def get_position_angle_vec(position):
+        return [position / np.power(10000, 2 * (hid_j // 2) / d_hid) for hid_j in range(d_hid)]
 
-    sinusoid_table = np.array([get_position_angle_vec(pos_i) for pos_i in range(n_position)]) 
-    sinusoid_table[:, 0::2] = np.sin(sinusoid_table[:, 0::2]) # dim 2i 
-    sinusoid_table[:, 1::2] = np.cos(sinusoid_table[:, 1::2]) # dim 2i+1 
+    sinusoid_table = np.array([get_position_angle_vec(pos_i) for pos_i in range(n_position)])
+    sinusoid_table[:, 0::2] = np.sin(sinusoid_table[:, 0::2]) # dim 2i
+    sinusoid_table[:, 1::2] = np.cos(sinusoid_table[:, 1::2]) # dim 2i+1
 
-    return  torch.tensor(sinusoid_table, dtype=torch.float, requires_grad=False).unsqueeze(0) 
+    return  torch.tensor(sinusoid_table, dtype=torch.float, requires_grad=False).unsqueeze(0)
 
 
 class PretrainVisionTransformerEncoder(nn.Module):
@@ -42,7 +42,7 @@ class PretrainVisionTransformerEncoder(nn.Module):
         self.num_classes = num_classes
         self.num_features = self.embed_dim = embed_dim  # num_features for consistency with other models
         self.patch_embed = PatchEmbed(
-            img_size=img_size, patch_size=patch_size, in_chans=in_chans, embed_dim=embed_dim, 
+            img_size=img_size, patch_size=patch_size, in_chans=in_chans, embed_dim=embed_dim,
             num_frames=num_frames, tubelet_size=tubelet_size
         )
         num_patches = self.patch_embed.num_patches
@@ -54,13 +54,13 @@ class PretrainVisionTransformerEncoder(nn.Module):
         for i in range(clip_return_layer):
             self.return_index.append(depth - int(i * clip_student_return_interval) - 1)
         print(f'Student return index: {self.return_index}')
-        
+
         self.use_learnable_pos_emb = use_learnable_pos_emb
         if use_learnable_pos_emb:
             print('Use learnable position embedding')
             self.pos_embed = nn.Parameter(torch.zeros(1, num_patches, embed_dim))
         else:
-            # sine-cosine positional embeddings 
+            # sine-cosine positional embeddings
             self.pos_embed = get_sinusoid_encoding_table(num_patches, embed_dim)
 
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, depth)]  # stochastic depth decay rule
@@ -103,7 +103,7 @@ class PretrainVisionTransformerEncoder(nn.Module):
 
     def forward_features(self, x, mask):
         x = self.patch_embed(x)
-        
+
         if self.use_learnable_pos_emb:
             x = x + self.pos_embed.type_as(x).to(x.device)
         else:
@@ -133,7 +133,7 @@ class PretrainVisionTransformerEncoder(nn.Module):
 
 
 class Linear_Decoder(nn.Module):
-    def __init__(self, num_classes=768, embed_dim=768, 
+    def __init__(self, num_classes=768, embed_dim=768,
                  norm_layer=nn.LayerNorm, clip_norm_type='l2'):
         super().__init__()
         self.clip_norm_type = clip_norm_type
@@ -170,20 +170,20 @@ class PretrainVisionTransformer(nn.Module):
     """ Vision Transformer with support for patch or hybrid CNN input stage
     """
     def __init__(self,
-                 img_size=224, 
-                 patch_size=16, 
-                 encoder_in_chans=3, 
-                 encoder_num_classes=0, 
-                 encoder_embed_dim=768, 
+                 img_size=224,
+                 patch_size=16,
+                 encoder_in_chans=3,
+                 encoder_num_classes=0,
+                 encoder_embed_dim=768,
                  encoder_depth=12,
-                 encoder_num_heads=12, 
-                 mlp_ratio=4., 
-                 qkv_bias=False, 
-                 qk_scale=None, 
-                 drop_rate=0., 
+                 encoder_num_heads=12,
+                 mlp_ratio=4.,
+                 qkv_bias=False,
+                 qk_scale=None,
+                 drop_rate=0.,
                  attn_drop_rate=0.,
-                 drop_path_rate=0., 
-                 norm_layer=nn.LayerNorm, 
+                 drop_path_rate=0.,
+                 norm_layer=nn.LayerNorm,
                  init_values=0.,
                  use_learnable_pos_emb=False,
                  use_checkpoint=False,
@@ -200,20 +200,20 @@ class PretrainVisionTransformer(nn.Module):
         super().__init__()
 
         self.encoder = PretrainVisionTransformerEncoder(
-            img_size=img_size, 
-            patch_size=patch_size, 
-            in_chans=encoder_in_chans, 
-            num_classes=encoder_num_classes, 
-            embed_dim=encoder_embed_dim, 
+            img_size=img_size,
+            patch_size=patch_size,
+            in_chans=encoder_in_chans,
+            num_classes=encoder_num_classes,
+            embed_dim=encoder_embed_dim,
             depth=encoder_depth,
-            num_heads=encoder_num_heads, 
-            mlp_ratio=mlp_ratio, 
-            qkv_bias=qkv_bias, 
-            qk_scale=qk_scale, 
-            drop_rate=drop_rate, 
+            num_heads=encoder_num_heads,
+            mlp_ratio=mlp_ratio,
+            qkv_bias=qkv_bias,
+            qk_scale=qk_scale,
+            drop_rate=drop_rate,
             attn_drop_rate=attn_drop_rate,
-            drop_path_rate=drop_path_rate, 
-            norm_layer=norm_layer, 
+            drop_path_rate=drop_path_rate,
+            norm_layer=norm_layer,
             init_values=init_values,
             num_frames=num_frames,
             tubelet_size=tubelet_size,
@@ -227,9 +227,9 @@ class PretrainVisionTransformer(nn.Module):
         # CLIP decoder
         self.clip_decoder = nn.ModuleList([
             Linear_Decoder(
-                num_classes=clip_output_dim, 
-                embed_dim=clip_decoder_embed_dim, 
-                norm_layer=norm_layer, 
+                num_classes=clip_output_dim,
+                embed_dim=clip_decoder_embed_dim,
+                norm_layer=norm_layer,
                 clip_norm_type=clip_norm_type
             ) for _ in range(clip_return_layer)
         ])
@@ -254,7 +254,7 @@ class PretrainVisionTransformer(nn.Module):
 
     def forward(self, x, mask):
         x_clip_vis = self.encoder(x, mask) # [B, N_vis, C_e]
-        
+
         # align CLIP
         K, B, _, C_CLIP = x_clip_vis.shape
         expand_clip_pos_embed = self.clip_pos_embed.repeat(B, 1, 1).type_as(x).to(x.device).clone().detach()
@@ -265,22 +265,22 @@ class PretrainVisionTransformer(nn.Module):
         for idx, clip_decoder in enumerate(self.clip_decoder):
             x_clip.append(clip_decoder(x_clip_full[idx]))
         x_clip = torch.stack(x_clip) # align and normalize
-        
+
         return x_clip
-    
+
 
 @register_model
 def pretrain_umt_base_patch16_224(pretrained=False, **kwargs):
     model = PretrainVisionTransformer(
         img_size=224,
-        patch_size=16, 
-        encoder_embed_dim=768, 
-        encoder_depth=12, 
+        patch_size=16,
+        encoder_embed_dim=768,
+        encoder_depth=12,
         encoder_num_heads=12,
         encoder_num_classes=0,
-        mlp_ratio=4, 
+        mlp_ratio=4,
         qkv_bias=True,
-        norm_layer=partial(nn.LayerNorm, eps=1e-6), 
+        norm_layer=partial(nn.LayerNorm, eps=1e-6),
         **kwargs)
     model.default_cfg = _cfg()
     if pretrained:
@@ -289,20 +289,20 @@ def pretrain_umt_base_patch16_224(pretrained=False, **kwargs):
         )
         model.load_state_dict(checkpoint["model"])
     return model
- 
+
 
 @register_model
 def pretrain_umt_large_patch16_224(pretrained=False, **kwargs):
     model = PretrainVisionTransformer(
         img_size=224,
-        patch_size=16, 
-        encoder_embed_dim=1024, 
-        encoder_depth=24, 
+        patch_size=16,
+        encoder_embed_dim=1024,
+        encoder_depth=24,
         encoder_num_heads=16,
         encoder_num_classes=0,
-        mlp_ratio=4, 
+        mlp_ratio=4,
         qkv_bias=True,
-        norm_layer=partial(nn.LayerNorm, eps=1e-6), 
+        norm_layer=partial(nn.LayerNorm, eps=1e-6),
         **kwargs)
     model.default_cfg = _cfg()
     if pretrained:
@@ -322,8 +322,8 @@ if __name__ == '__main__':
     seed = 4217
     np.random.seed(seed)
     torch.manual_seed(seed)
-    torch.cuda.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
+    torch.npu.manual_seed(seed)
+    torch.npu.manual_seed_all(seed)
 
     model = pretrain_umt_base_patch16_224()
 

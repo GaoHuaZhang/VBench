@@ -56,7 +56,7 @@ def background_consistency(clip_model, preprocess, video_list, device, read_fram
         sim_per_image = video_sim / (len(image_features) - 1)
         sim += video_sim
         video_results.append({
-            'video_path': video_path, 
+            'video_path': video_path,
             'video_results': sim_per_image,
             'video_sim': video_sim,
             'cnt_per_video': cnt_per_video})

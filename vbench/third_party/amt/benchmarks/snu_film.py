@@ -22,12 +22,12 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'SNU-FILM evaluation',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml') 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml')
 parser.add_argument('-p', '--ckpt', default='pretrained/amt-s.pth')
-parser.add_argument('-r', '--root', default='data/SNU_FILM') 
+parser.add_argument('-r', '--root', default='data/SNU_FILM')
 args = parser.parse_args()
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device('npu' if torch.npu.is_available() else 'cpu')
 cfg_path = args.config
 ckpt_path = args.ckpt
 root = args.root
@@ -46,7 +46,7 @@ for split in splits:
     with open(os.path.join(root, f'test-{split}.txt'), "r") as fr:
         file_list = [l.strip().split(' ') for l in fr.readlines()]
     pbar = tqdm.tqdm(file_list, total=len(file_list))
-    
+
     psnr_list = []; ssim_list = []
     for name in pbar:
         img0 = img2tensor(read(osp.join(root, parse_path(name[0])))).to(device)
@@ -54,7 +54,7 @@ for split in splits:
         img1 = img2tensor(read(osp.join(root, parse_path(name[2])))).to(device)
         padder = InputPadder(img0.shape, divisor)
         img0, img1 = padder.pad(img0, img1)
-            
+
         embt = torch.tensor(1/2).float().view(1, 1, 1, 1).to(device)
         imgt_pred = model(img0, img1, embt, scale_factor=scale_factor, eval=True)['imgt_pred']
         imgt_pred = padder.unpad(imgt_pred)

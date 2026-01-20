@@ -16,12 +16,12 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'UCF101 evaluation',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml') 
-parser.add_argument('-p', '--ckpt', default='pretrained/amt-s.pth') 
-parser.add_argument('-r', '--root', default='data/ucf101_interp_ours') 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml')
+parser.add_argument('-p', '--ckpt', default='pretrained/amt-s.pth')
+parser.add_argument('-r', '--root', default='data/ucf101_interp_ours')
 args = parser.parse_args()
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device('npu' if torch.npu.is_available() else 'cpu')
 cfg_path = args.config
 ckpt_path = args.ckpt
 root = args.root
@@ -52,7 +52,7 @@ for d in pbar:
 
     psnr_list.append(psnr)
     ssim_list.append(ssim)
-    
+
     avg_psnr = np.mean(psnr_list)
     avg_ssim = np.mean(ssim_list)
     desc_str = f'[{network_name}/UCF101] psnr: {avg_psnr:.02f}, ssim: {avg_ssim:.04f}'

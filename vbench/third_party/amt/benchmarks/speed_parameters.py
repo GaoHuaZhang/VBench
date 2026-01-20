@@ -11,27 +11,27 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'Speed&parameter benchmark',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml') 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml')
 args = parser.parse_args()
 
 cfg_path = args.config
 network_cfg = OmegaConf.load(cfg_path).network
 model = build_from_cfg(network_cfg)
-model = model.cuda()
+model = model.npu()
 model.eval()
 
-img0 = torch.randn(1, 3, 256, 448).cuda()
-img1 = torch.randn(1, 3, 256, 448).cuda()
-embt = torch.tensor(1/2).float().view(1, 1, 1, 1).cuda()
+img0 = torch.randn(1, 3, 256, 448).npu()
+img1 = torch.randn(1, 3, 256, 448).npu()
+embt = torch.tensor(1/2).float().view(1, 1, 1, 1).npu()
 
 with torch.no_grad():
     for i in range(100):
         out = model(img0, img1, embt, eval=True)
-    torch.cuda.synchronize()
+    torch.npu.synchronize()
     time_stamp = time.time()
     for i in range(1000):
         out = model(img0, img1, embt, eval=True)
-    torch.cuda.synchronize()
+    torch.npu.synchronize()
     print('Time: {:.5f}s'.format((time.time() - time_stamp) / 1))
 
 total = sum([param.nelement() for param in model.parameters()])

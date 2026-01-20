@@ -18,12 +18,12 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'Xiph evaluation',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml') 
-parser.add_argument('-p', '--ckpt', default='pretrained/amt-s.pth') 
-parser.add_argument('-r', '--root', default='data/xiph') 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml')
+parser.add_argument('-p', '--ckpt', default='pretrained/amt-s.pth')
+parser.add_argument('-r', '--root', default='data/xiph')
 args = parser.parse_args()
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device('npu' if torch.npu.is_available() else 'cpu')
 cfg_path = args.config
 ckpt_path = args.ckpt
 root = args.root
@@ -47,7 +47,7 @@ download_links = [
     'https://media.xiph.org/video/derf/ElFuente/Netflix_SquareAndTimelapse_4096x2160_60fps_10bit_420.y4m',
     'https://media.xiph.org/video/derf/ElFuente/Netflix_Tango_4096x2160_60fps_10bit_420.y4m',
 ]
-file_list = ['BoxingPractice', 'Crosswalk', 'DrivingPOV', 'FoodMarket', 'FoodMarket2', 'RitualDance', 
+file_list = ['BoxingPractice', 'Crosswalk', 'DrivingPOV', 'FoodMarket', 'FoodMarket2', 'RitualDance',
              'SquareAndTimelapse', 'Tango']
 
 for file_name, link in zip(file_list, download_links):
@@ -84,7 +84,7 @@ for category in ['resized-2k', 'cropped-4k']:
             imgt = img2tensor(imgt).to(device)
             img1 = img2tensor(img1).to(device)
             embt = torch.tensor(1/2).float().view(1, 1, 1, 1).to(device)
-            
+
             padder = InputPadder(img0.shape, divisor)
             img0, img1 = padder.pad(img0, img1)
 

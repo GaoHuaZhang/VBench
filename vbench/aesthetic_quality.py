@@ -32,7 +32,7 @@ def get_aesthetic_model(cache_folder):
         if not os.path.isfile(path_to_model):
             try:
                 print(f'trying urlretrieve to download {url_model} to {path_to_model}')
-                urlretrieve(url_model, path_to_model) # unable to download https://github.com/LAION-AI/aesthetic-predictor/blob/main/sa_0_4_vit_l_14_linear.pth?raw=true to pretrained/aesthetic_model/emb_reader/sa_0_4_vit_l_14_linear.pth 
+                urlretrieve(url_model, path_to_model) # unable to download https://github.com/LAION-AI/aesthetic-predictor/blob/main/sa_0_4_vit_l_14_linear.pth?raw=true to pretrained/aesthetic_model/emb_reader/sa_0_4_vit_l_14_linear.pth
             except:
                 print(f'unable to download {url_model} to {path_to_model} using urlretrieve, trying wget')
                 wget_command = ['wget', url_model, '-P', os.path.dirname(path_to_model)]

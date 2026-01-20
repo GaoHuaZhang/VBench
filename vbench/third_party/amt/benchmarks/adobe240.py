@@ -14,12 +14,12 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'Adobe240 evaluation',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S_gopro.yaml') 
-parser.add_argument('-p', '--ckpt', default='pretrained/gopro_amt-s.pth',) 
-parser.add_argument('-r', '--root', default='data/Adobe240/test_frames',) 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S_gopro.yaml')
+parser.add_argument('-p', '--ckpt', default='pretrained/gopro_amt-s.pth',)
+parser.add_argument('-r', '--root', default='data/Adobe240/test_frames',)
 args = parser.parse_args()
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device('npu' if torch.npu.is_available() else 'cpu')
 cfg_path = args.config
 ckpt_path = args.ckpt
 root = args.root

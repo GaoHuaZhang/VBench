@@ -9,7 +9,7 @@ import torch
 
 
 def _get_pixels(
-    per_pixel, rand_color, patch_size, dtype=torch.float32, device="cuda"
+    per_pixel, rand_color, patch_size, dtype=torch.float32, device="npu"
 ):
     # NOTE I've seen CUDA illegal memory access errors being caused by the normal_()
     # paths, flip the order so normal is run on CPU if this becomes a problem
@@ -54,7 +54,7 @@ class RandomErasing:
         min_count=1,
         max_count=None,
         num_splits=0,
-        device="cuda",
+        device="npu",
         cube=True,
     ):
         self.probability = probability

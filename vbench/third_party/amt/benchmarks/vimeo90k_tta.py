@@ -15,12 +15,12 @@ parser = argparse.ArgumentParser(
                 prog = 'AMT',
                 description = 'Vimeo90K evaluation (with Test-Time Augmentation)',
                 )
-parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml') 
-parser.add_argument('p', '--ckpt', default='pretrained/amt-s.pth',) 
-parser.add_argument('-r', '--root', default='data/vimeo_triplet',) 
+parser.add_argument('-c', '--config', default='cfgs/AMT-S.yaml')
+parser.add_argument('p', '--ckpt', default='pretrained/amt-s.pth',)
+parser.add_argument('-r', '--root', default='data/vimeo_triplet',)
 args = parser.parse_args()
 
-device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+device = torch.device('npu' if torch.npu.is_available() else 'cpu')
 cfg_path = args.config
 ckpt_path = args.ckpt
 root = args.root
@@ -50,9 +50,9 @@ for name in pbar:
     I2 = img2tensor(read(osp.join(dir_path, 'im3.png'))).to(device)
     embt = torch.tensor(1/2).float().view(1, 1, 1, 1).to(device)
 
-    I1_pred1 = model(I0, I2, embt, 
+    I1_pred1 = model(I0, I2, embt,
                         scale_factor=1.0, eval=True)['imgt_pred']
-    I1_pred2 = model(torch.flip(I0, [2]), torch.flip(I2, [2]), embt, 
+    I1_pred2 = model(torch.flip(I0, [2]), torch.flip(I2, [2]), embt,
                         scale_factor=1.0, eval=True)['imgt_pred']
     I1_pred = I1_pred1 / 2 + torch.flip(I1_pred2, [2]) / 2
     psnr = calculate_psnr(I1_pred, I1).detach().cpu().numpy()

@@ -23,9 +23,9 @@ class ViCLIP(nn.Module):
         else:
             self.tokenizer = _Tokenizer()
         self.max_txt_l = 32
-        
+
         self.vision_encoder_name = 'vit_l14'
-    
+
         self.vision_encoder_pretrained = False
         self.inputs_image_res = 224
         self.vision_encoder_kernel_size = 1
@@ -35,17 +35,17 @@ class ViCLIP(nn.Module):
         self.vision_encoder_checkpoint_num = 24
         self.is_pretrain = pretrain
         self.vision_width = 1024
-        self.text_width = 768 
-        self.embed_dim = 768 
+        self.text_width = 768
+        self.embed_dim = 768
         self.masking_prob = 0.9
-        
+
         self.text_encoder_name = 'vit_l14'
         self.text_encoder_pretrained = False#'bert-base-uncased'
         self.text_encoder_d_model = 768
 
         self.text_encoder_vocab_size = 49408
-        
-        
+
+
         # create modules.
         self.vision_encoder = self.build_vision_encoder()
         self.text_encoder = self.build_text_encoder()
@@ -57,11 +57,11 @@ class ViCLIP(nn.Module):
             logger.info(f"Load pretrained weights from {pretrain}")
             state_dict = torch.load(pretrain, map_location='cpu')['model']
             self.load_state_dict(state_dict)
-        
+
         # Freeze weights
         if freeze_text:
             self.freeze_text()
-            
+
 
 
     def freeze_text(self):
@@ -200,22 +200,22 @@ class ViCLIP(nn.Module):
         """get text encoder, used for text and cross-modal encoding"""
         encoder = self.text_encoder
         return encoder.bert if hasattr(encoder, "bert") else encoder
-    
+
     def get_text_features(self, input_text, tokenizer, text_feature_dict={}):
         if input_text in text_feature_dict:
             return text_feature_dict[input_text]
         text_template= f"{input_text}"
         with torch.no_grad():
-            # text_token = tokenizer.encode(text_template).cuda()
+            # text_token = tokenizer.encode(text_template).npu()
             text_features = self.encode_text(text_template).float()
-            text_features /= text_features.norm(dim=-1, keepdim=True)      
+            text_features /= text_features.norm(dim=-1, keepdim=True)
             text_feature_dict[input_text] = text_features
         return text_features
 
     def get_vid_features(self, input_frames):
         with torch.no_grad():
             clip_feat = self.encode_vision(input_frames,test=True).float()
-            clip_feat /= clip_feat.norm(dim=-1, keepdim=True)    
+            clip_feat /= clip_feat.norm(dim=-1, keepdim=True)
         return clip_feat
 
     def get_predict_label(self, clip_feature, text_feats_tensor, top=5):

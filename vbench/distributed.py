@@ -33,9 +33,9 @@ def dist_init():
     if 'WORLD_SIZE' not in os.environ:
         os.environ['WORLD_SIZE'] = '1'
 
-    backend = 'gloo' if os.name == 'nt' else 'nccl'
+    backend = 'gloo' if os.name == 'nt' else 'hccl'
     torch.distributed.init_process_group(backend=backend, init_method='env://')
-    torch.cuda.set_device(int(os.environ.get('LOCAL_RANK', '0')))
+    torch.npu.set_device(int(os.environ.get('LOCAL_RANK', '0')))
 
 
 def all_gather(data):
@@ -55,7 +55,7 @@ def all_gather(data):
     if not isinstance(data, torch.Tensor):
         buffer = pickle.dumps(data)
         storage = torch.ByteStorage.from_buffer(buffer)
-        tensor = torch.ByteTensor(storage).to("cuda")
+        tensor = torch.ByteTensor(storage).to("npu")
     else:
         origin_size = data.size()
         tensor = data.reshape(-1)
@@ -63,8 +63,8 @@ def all_gather(data):
     tensor_type = tensor.dtype
 
     # obtain Tensor size of each rank
-    local_size = torch.LongTensor([tensor.numel()]).to("cuda")
-    size_list = [torch.LongTensor([0]).to("cuda") for _ in range(world_size)]
+    local_size = torch.LongTensor([tensor.numel()]).to("npu")
+    size_list = [torch.LongTensor([0]).to("npu") for _ in range(world_size)]
     torch.distributed.all_gather(size_list, local_size)
     size_list = [int(size.item()) for size in size_list]
     max_size = max(size_list)
@@ -74,9 +74,9 @@ def all_gather(data):
     # gathering tensors of different shapes
     tensor_list = []
     for _ in size_list:
-        tensor_list.append(torch.FloatTensor(size=(max_size,)).cuda().to(tensor_type))
+        tensor_list.append(torch.FloatTensor(size=(max_size,)).npu().to(tensor_type))
     if local_size != max_size:
-        padding = torch.FloatTensor(size=(max_size - local_size,)).cuda().to(tensor_type)
+        padding = torch.FloatTensor(size=(max_size - local_size,)).npu().to(tensor_type)
         tensor = torch.cat((tensor, padding), dim=0)
     torch.distributed.all_gather(tensor_list, tensor)
 
